@@ -3,14 +3,18 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add HttpClient with best practices (reuse, resilience)
+// 👇 IMPORTANT for Railway
+var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
+// Add HttpClient
 builder.Services.AddHttpClient("Genderize", client =>
 {
     client.BaseAddress = new Uri("https://api.genderize.io");
-    client.Timeout = TimeSpan.FromSeconds(10); // prevent hanging
+    client.Timeout = TimeSpan.FromSeconds(10);
 });
 
-// Enable CORS - * as required by the grading script
+// Enable CORS
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -23,32 +27,24 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-app.UseCors(); // Must be before endpoints
+app.UseCors();
 
-// The required endpoint
+// Endpoint
 app.MapGet("/api/classify", async (string? name, IHttpClientFactory httpClientFactory) =>
 {
-    // 1. Query parameter validation
     if (string.IsNullOrWhiteSpace(name))
     {
         return Results.BadRequest(new { status = "error", message = "Name parameter is required and cannot be empty" });
     }
 
-    // 2. Must be a string (in practice, query params are always string, but we enforce type intent)
-    if (name.GetType() != typeof(string))
-    {
-        return Results.UnprocessableEntity(new { status = "error", message = "Name must be a string" });
-    }
-
     try
     {
         var client = httpClientFactory.CreateClient("Genderize");
-
         var response = await client.GetAsync($"?name={Uri.EscapeDataString(name.Trim())}");
 
         if (!response.IsSuccessStatusCode)
         {
-            return Results.StatusCode(502); // Bad Gateway for upstream issues
+            return Results.StatusCode(502);
         }
 
         var rawJson = await response.Content.ReadAsStringAsync();
@@ -66,40 +62,35 @@ app.MapGet("/api/classify", async (string? name, IHttpClientFactory httpClientFa
             });
         }
 
-        // 3. Process the data as per rules
         bool isConfident = genderizeData.Probability >= 0.7 && genderizeData.Count >= 100;
-
-        var processedData = new
-        {
-            name = genderizeData.Name?.ToLowerInvariant() ?? name.ToLowerInvariant(),
-            gender = genderizeData.Gender,
-            probability = genderizeData.Probability,
-            sample_size = genderizeData.Count,
-            is_confident = isConfident,
-            processed_at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ") // ISO 8601 UTC
-        };
 
         return Results.Ok(new
         {
             status = "success",
-            data = processedData
+            data = new
+            {
+                name = genderizeData.Name?.ToLowerInvariant() ?? name.ToLowerInvariant(),
+                gender = genderizeData.Gender,
+                probability = genderizeData.Probability,
+                sample_size = genderizeData.Count,
+                is_confident = isConfident,
+                processed_at = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ")
+            }
         });
     }
     catch (HttpRequestException)
     {
-        // Upstream failure
         return Results.StatusCode(502);
     }
-    catch (Exception)
+    catch
     {
-        // General server error
         return Results.StatusCode(500);
     }
 });
 
 app.Run();
 
-// Models
+// Model
 public class GenderizeResponse
 {
     [JsonPropertyName("name")]

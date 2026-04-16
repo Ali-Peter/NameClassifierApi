@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("NameClassifierApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0d2663885c2143e471a791ce28e51ae68b2535c3")]
 [assembly: System.Reflection.AssemblyProductAttribute("NameClassifierApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("NameClassifierApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
