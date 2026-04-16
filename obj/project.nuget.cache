@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "dgSpecHash": "PieD6ZQdGk4=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\HomePC\\HNG-14\\BACKEND\\STAGE-0\\NameClassifierApi\\NameClassifierApi.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\HomePC\\.nuget\\packages\\microsoft.extensions.http\\10.0.6\\microsoft.extensions.http.10.0.6.nupkg.sha512"
+  ],
+  "logs": [
+    {
+      "code": "NU1510",
+      "level": "Warning",
+      "message": "PackageReference Microsoft.Extensions.Http will not be pruned. Consider removing this package from your dependencies, as it is likely unnecessary.",
+      "projectPath": "C:\\Users\\HomePC\\HNG-14\\BACKEND\\STAGE-0\\NameClassifierApi\\NameClassifierApi.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\Users\\HomePC\\HNG-14\\BACKEND\\STAGE-0\\NameClassifierApi\\NameClassifierApi.csproj",
+      "libraryId": "Microsoft.Extensions.Http",
+      "targetGraphs": [
+        "net10.0"
+      ]
+    }
+  ]
+}
